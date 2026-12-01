@@ -1,42 +1,44 @@
-.dashboard-page {
-  width: 100%;
-}
-
 .dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  grid-auto-rows: minmax(280px, auto);
-}
-
-.widget-col-span-1 {
-  grid-column: span 1;
-}
-
-.widget-col-span-2 {
-  grid-column: span 2;
-}
-
-.widget-col-span-3 {
-  grid-column: span 3;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 20px;
 }
 
 .widget-col-span-4 {
   grid-column: span 4;
 }
 
+.widget-col-span-5 {
+  grid-column: span 5;
+}
+
+.widget-col-span-7 {
+  grid-column: span 7;
+}
+
+.widget-col-span-8 {
+  grid-column: span 8;
+}
+
 .h-100 {
   height: 100%;
 }
 
-@media (max-width: 1200px) {
-  .dashboard-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.dashboard-range-select {
+  width: auto;
+  height: 32px;
+  font-size: 0.8125rem;
 }
 
-@media (max-width: 768px) {
-  .dashboard-grid {
-    grid-template-columns: 1fr;
+.dashboard-chart-wrap {
+  padding: 20px;
+}
+
+@media (max-width: 1120px) {
+  .widget-col-span-4,
+  .widget-col-span-5,
+  .widget-col-span-7,
+  .widget-col-span-8 {
+    grid-column: span 12;
   }
 }

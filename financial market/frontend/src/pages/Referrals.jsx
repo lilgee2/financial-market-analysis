@@ -1,9 +1,24 @@
-import React, { useState } from 'react';
-import { Users, Link as LinkIcon, Copy, CheckCircle, Award } from 'lucide-react';
+import { useState } from 'react';
+import { Copy, CheckCircle } from 'lucide-react';
+import './Pages.css';
+import './Portfolio.css';
+
+const formatCurrency = (val) =>
+  `$${Number(val).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+
+const referralsList = [
+  { id: 1, user: 'Tariro Moyo', date: '2026-06-25', status: 'Active', commission: 250 },
+  { id: 2, user: 'Rudo Chikwanda', date: '2026-06-20', status: 'Registered', commission: 0 },
+  { id: 3, user: 'Tatenda Ndlovu', date: '2026-06-15', status: 'Active', commission: 1250 },
+  { id: 4, user: 'Farai Mutasa', date: '2026-06-02', status: 'Active', commission: 50 },
+];
 
 const Referrals = () => {
   const [copied, setCopied] = useState(false);
-  const refLink = "https://wealthsprout.com/register?ref=demo_12345";
+  const refLink = 'https://wealthsprout.co.zw/register?ref=ws_4821';
 
   const handleCopy = () => {
     navigator.clipboard.writeText(refLink);
@@ -11,88 +26,79 @@ const Referrals = () => {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const referralsList = [
-    { id: 1, user: 'alex_t***', date: '2026-06-25', status: 'Active', commission: 250 },
-    { id: 2, user: 'sarah_m***', date: '2026-06-20', status: 'Registered', commission: 0 },
-    { id: 3, user: 'investor***', date: '2026-06-15', status: 'Active', commission: 1250 },
-    { id: 4, user: 'cryptob***', date: '2026-06-02', status: 'Active', commission: 50 },
-  ];
-
   return (
     <div className="page-container animate-fade-in">
-      <div style={{ marginBottom: '24px' }}>
-        <h2 className="text-xl font-bold" style={{ color: 'var(--accent-color)' }}>Affiliate Program</h2>
-        <p className="text-secondary">Invite friends and earn a commission on their investments.</p>
-      </div>
+      <header className="page-header">
+        <div>
+          <h1 className="page-title">Referrals</h1>
+          <p className="page-subtitle">Invite investors and track referral commissions</p>
+        </div>
+      </header>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px', marginBottom: '24px' }}>
-        <div className="card p-4" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-          <div style={{ background: '#e0e7ff', color: '#4f46e5', width: '48px', height: '48px', borderRadius: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
-            <Users size={24} />
-          </div>
-          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Total Referrals</div>
-          <div style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>12</div>
+      <div className="portfolio-stats-grid">
+        <div className="card card-body stat-card">
+          <div className="stat-label">Total referrals</div>
+          <div className="stat-figure tabular">12</div>
+          <div className="stat-delta text-muted">4 joined in June</div>
         </div>
-        <div className="card p-4" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-          <div style={{ background: '#dcfce7', color: '#16a34a', width: '48px', height: '48px', borderRadius: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
-            <Award size={24} />
-          </div>
-          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Active Investors</div>
-          <div style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>3</div>
+        <div className="card card-body stat-card">
+          <div className="stat-label">Active investors</div>
+          <div className="stat-figure tabular">3</div>
+          <div className="stat-delta text-muted">Funded accounts</div>
         </div>
-        <div className="card p-4" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-          <div style={{ background: '#fef3c7', color: '#d97706', width: '48px', height: '48px', borderRadius: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
-            <span style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>$</span>
-          </div>
-          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Total Commission</div>
-          <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--success-color)' }}>$1,550.00</div>
+        <div className="card card-body stat-card">
+          <div className="stat-label">Total commission</div>
+          <div className="stat-figure tabular text-success">{formatCurrency(1550)}</div>
+          <div className="stat-delta text-muted">5% Tier 1 · 2% Tier 2 · 1% Tier 3</div>
         </div>
       </div>
 
-      <div className="card p-4" style={{ marginBottom: '24px' }}>
-        <h3 className="font-bold mb-4" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><LinkIcon size={18} /> Your Referral Link</h3>
-        <div style={{ display: 'flex', gap: '12px' }}>
-          <input 
-            type="text" 
-            value={refLink} 
-            readOnly 
-            style={{ flex: 1, padding: '12px', borderRadius: '6px', border: '1px solid var(--border-color)', background: '#f8fafc', color: 'var(--text-secondary)', fontSize: '0.9rem' }} 
-          />
-          <button 
-            onClick={handleCopy}
-            className="btn-primary" 
-            style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '0 24px', whiteSpace: 'nowrap' }}
-          >
-            {copied ? <><CheckCircle size={16} /> Copied!</> : <><Copy size={16} /> Copy Link</>}
+      <div className="card card-body stack-md">
+        <h2 className="card-title">Referral link</h2>
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+          <input type="text" value={refLink} readOnly className="input-field mono" style={{ flex: 1, minWidth: '240px' }} />
+          <button type="button" onClick={handleCopy} className="btn-primary">
+            {copied ? (
+              <>
+                <CheckCircle size={16} strokeWidth={1.5} />
+                <span>Copied</span>
+              </>
+            ) : (
+              <>
+                <Copy size={16} strokeWidth={1.5} />
+                <span>Copy link</span>
+              </>
+            )}
           </button>
         </div>
-        <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '12px' }}>Share this link to earn 5% of your Level 1 referrals' deposits, 2% from Level 2, and 1% from Level 3.</p>
       </div>
 
-      <div className="card p-4">
-        <h3 className="font-bold mb-4">Recent Referrals</h3>
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+      <div className="card">
+        <div className="card-header">
+          <h2 className="card-title">Recent referrals</h2>
+        </div>
+        <div className="table-wrap">
+          <table>
             <thead>
-              <tr style={{ borderBottom: '1px solid var(--border-color)', textAlign: 'left', color: 'var(--text-secondary)' }}>
-                <th style={{ padding: '12px 0' }}>Username</th>
-                <th style={{ padding: '12px 0' }}>Date Joined</th>
-                <th style={{ padding: '12px 0' }}>Status</th>
-                <th style={{ padding: '12px 0', textAlign: 'right' }}>Commission Earned</th>
+              <tr>
+                <th>Investor</th>
+                <th>Date joined</th>
+                <th>Status</th>
+                <th className="th-right">Commission</th>
               </tr>
             </thead>
             <tbody>
-              {referralsList.map(ref => (
-                <tr key={ref.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                  <td style={{ padding: '16px 0', fontWeight: 'bold' }}>{ref.user}</td>
-                  <td style={{ padding: '16px 0', color: 'var(--text-secondary)' }}>{ref.date}</td>
-                  <td style={{ padding: '16px 0' }}>
-                    <span style={{ background: ref.status === 'Active' ? '#dcfce7' : '#f1f5f9', color: ref.status === 'Active' ? '#166534' : '#475569', padding: '4px 8px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 'bold' }}>
+              {referralsList.map((ref) => (
+                <tr key={ref.id}>
+                  <td className="font-medium">{ref.user}</td>
+                  <td className="mono text-muted">{ref.date}</td>
+                  <td>
+                    <span className={`status-badge ${ref.status === 'Active' ? 'positive' : 'neutral'}`}>
                       {ref.status}
                     </span>
                   </td>
-                  <td style={{ padding: '16px 0', textAlign: 'right', fontWeight: 'bold', color: ref.commission > 0 ? 'var(--success-color)' : 'var(--text-secondary)' }}>
-                    ${ref.commission.toLocaleString()}
+                  <td className={`td-right mono ${ref.commission > 0 ? 'text-success font-medium' : 'text-muted'}`}>
+                    {formatCurrency(ref.commission)}
                   </td>
                 </tr>
               ))}

@@ -1,45 +1,52 @@
-.activity-list-light {
+.activity-list {
   display: flex;
   flex-direction: column;
-  padding: 0 16px 16px;
-  gap: 16px;
-  overflow-y: auto;
-  max-height: 400px;
+  padding: 8px 20px 16px;
 }
 
-.activity-item-light {
+.activity-item {
   display: flex;
   align-items: center;
   gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-color);
 }
 
-.activity-icon-light {
+.activity-item:last-child {
+  border-bottom: none;
+}
+
+.activity-icon {
   width: 32px;
   height: 32px;
-  background-color: var(--accent-color);
-  color: white;
-  border-radius: 50%;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-raised);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
-.activity-details-light {
+.activity-details {
   flex: 1;
+  min-width: 0;
 }
 
-.activity-title-light {
-  font-size: 0.85rem;
-  font-weight: 600;
+.activity-title {
+  font-size: 0.875rem;
+  font-weight: 500;
   color: var(--text-primary);
 }
 
-.activity-date-light {
+.activity-date {
   font-size: 0.75rem;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
-.activity-amount-light {
-  font-size: 0.85rem;
-  font-weight: 600;
+.activity-amount {
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
 }

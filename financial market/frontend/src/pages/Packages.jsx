@@ -1,34 +1,50 @@
-import React, { useState } from 'react';
-import { TrendingUp, Shield, Zap, Star, CheckCircle } from 'lucide-react';
+import { useState } from 'react';
+import { CheckCircle } from 'lucide-react';
+import './Pages.css';
+
+const formatCurrency = (val) =>
+  `$${Number(val).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+
+const plans = [
+  { id: 'income', name: 'Fixed Income Mandate', min: 500, max: 4999, returnPct: 6.5, days: 90 },
+  { id: 'balanced', name: 'Balanced ZSE Mandate', min: 5000, max: 19999, returnPct: 11.0, days: 180 },
+  { id: 'reit', name: 'REIT & Equity Mandate', min: 20000, max: 250000, returnPct: 14.5, days: 365 },
+];
 
 const Packages = () => {
-  const [balance, setBalance] = useState(285450.00);
+  const [balance, setBalance] = useState(285450.0);
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [investAmount, setInvestAmount] = useState('');
   const [activeInvestments, setActiveInvestments] = useState([
-    { id: 1, plan: 'Professional Plan', amount: 15000, dailyReturn: 2.5, daysLeft: 4, totalDays: 14, earned: 3750, status: 'Active' },
-    { id: 2, plan: 'Starter Plan', amount: 2000, dailyReturn: 1.5, daysLeft: 0, totalDays: 7, earned: 210, status: 'Completed' }
+    { id: 1, plan: 'Balanced ZSE Mandate', amount: 15000, annualReturn: 11.0, daysElapsed: 120, totalDays: 180, earned: 542.47, status: 'Active' },
+    { id: 2, plan: 'Fixed Income Mandate', amount: 2000, annualReturn: 6.5, daysElapsed: 90, totalDays: 90, earned: 32.05, status: 'Completed' },
   ]);
   const [successMsg, setSuccessMsg] = useState('');
-
-  const plans = [
-    { id: 'starter', name: 'Starter Plan', icon: Shield, min: 500, max: 4999, returnPct: 1.5, days: 7, color: '#3b82f6' },
-    { id: 'pro', name: 'Professional Plan', icon: Zap, min: 5000, max: 19999, returnPct: 2.5, days: 14, color: '#f59e0b' },
-    { id: 'elite', name: 'Elite Portfolio', icon: Star, min: 20000, max: 1000000, returnPct: 4.0, days: 30, color: '#8b5cf6' }
-  ];
 
   const handleInvest = (e) => {
     e.preventDefault();
     const amount = Number(investAmount);
-    if (!amount || amount < selectedPlan.min || amount > selectedPlan.max || amount > balance) return;
-    
-    setBalance(prev => prev - amount);
-    setActiveInvestments(prev => [
-      { id: Date.now(), plan: selectedPlan.name, amount: amount, dailyReturn: selectedPlan.returnPct, daysLeft: selectedPlan.days, totalDays: selectedPlan.days, earned: 0, status: 'Active' },
-      ...prev
+    if (!selectedPlan || !amount || amount < selectedPlan.min || amount > selectedPlan.max || amount > balance) return;
+
+    setBalance((prev) => prev - amount);
+    setActiveInvestments((prev) => [
+      {
+        id: Date.now(),
+        plan: selectedPlan.name,
+        amount,
+        annualReturn: selectedPlan.returnPct,
+        daysElapsed: 0,
+        totalDays: selectedPlan.days,
+        earned: 0,
+        status: 'Active',
+      },
+      ...prev,
     ]);
-    
-    setSuccessMsg(`Successfully invested $${amount.toLocaleString()} in the ${selectedPlan.name}!`);
+
+    setSuccessMsg(`Allocated ${formatCurrency(amount)} to ${selectedPlan.name}`);
     setTimeout(() => {
       setSuccessMsg('');
       setSelectedPlan(null);
@@ -38,110 +54,134 @@ const Packages = () => {
 
   return (
     <div className="page-container animate-fade-in">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '24px' }}>
+      <header className="page-header">
         <div>
-          <h2 className="text-xl font-bold" style={{ color: 'var(--accent-color)' }}>Investment Packages</h2>
-          <p className="text-secondary">Select an auto-pilot trading plan and earn daily passive returns.</p>
+          <h1 className="page-title">Packages</h1>
+          <p className="page-subtitle">Managed allocation mandates with fixed holding terms</p>
         </div>
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Available Balance</div>
-          <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--success-color)' }}>${balance.toLocaleString(undefined, {minimumFractionDigits: 2})}</div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Available cash balance</div>
+          <div className="tabular font-medium" style={{ fontSize: '1.25rem' }}>
+            {formatCurrency(balance)}
+          </div>
         </div>
-      </div>
+      </header>
 
       {successMsg && (
-        <div style={{ background: '#dcfce7', border: '1px solid #22c55e', color: '#166534', padding: '16px', borderRadius: '8px', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 'bold' }}>
-          <CheckCircle size={20} /> {successMsg}
+        <div className="inline-feedback" role="status">
+          <CheckCircle size={16} strokeWidth={1.5} />
+          <span>{successMsg}</span>
         </div>
       )}
 
-      {/* PLAN SELECTION */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px', marginBottom: '32px' }}>
-        {plans.map(plan => {
-          const Icon = plan.icon;
+      <div className="packages-grid">
+        {plans.map((plan) => {
           const isSelected = selectedPlan?.id === plan.id;
           return (
-            <div 
-              key={plan.id} 
-              className="card p-4" 
-              style={{ border: isSelected ? `2px solid ${plan.color}` : '2px solid transparent', cursor: 'pointer', transition: 'all 0.2s', transform: isSelected ? 'scale(1.02)' : 'none' }}
+            <div
+              key={plan.id}
+              className={`card package-card ${isSelected ? 'selected' : ''}`}
               onClick={() => setSelectedPlan(plan)}
             >
-              <div style={{ background: `${plan.color}20`, color: plan.color, width: '48px', height: '48px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-                <Icon size={24} />
+              <div>
+                <h2 className="card-title">{plan.name}</h2>
+                <div className="package-rate tabular">
+                  {plan.returnPct.toFixed(1)}% <span>annualized target</span>
+                </div>
+
+                <ul className="package-specs">
+                  <li>
+                    <span>Minimum allocation</span>
+                    <span className="mono text-primary">{formatCurrency(plan.min)}</span>
+                  </li>
+                  <li>
+                    <span>Maximum allocation</span>
+                    <span className="mono text-primary">{formatCurrency(plan.max)}</span>
+                  </li>
+                  <li>
+                    <span>Term length</span>
+                    <span className="mono text-primary">{plan.days} days</span>
+                  </li>
+                  <li>
+                    <span>Principal return</span>
+                    <span className="text-primary">At maturity</span>
+                  </li>
+                </ul>
               </div>
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 'bold', marginBottom: '8px' }}>{plan.name}</h3>
-              <div style={{ fontSize: '2rem', fontWeight: 'bold', color: plan.color, marginBottom: '16px' }}>{plan.returnPct}% <span style={{ fontSize: '1rem', color: 'var(--text-secondary)' }}>/ Daily</span></div>
-              
-              <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 24px 0', display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                <li style={{ display: 'flex', justifyContent: 'space-between' }}><span>Minimum:</span> <span style={{ fontWeight: 'bold', color: 'var(--text-primary)' }}>${plan.min.toLocaleString()}</span></li>
-                <li style={{ display: 'flex', justifyContent: 'space-between' }}><span>Maximum:</span> <span style={{ fontWeight: 'bold', color: 'var(--text-primary)' }}>${plan.max.toLocaleString()}</span></li>
-                <li style={{ display: 'flex', justifyContent: 'space-between' }}><span>Duration:</span> <span style={{ fontWeight: 'bold', color: 'var(--text-primary)' }}>{plan.days} Days</span></li>
-                <li style={{ display: 'flex', justifyContent: 'space-between' }}><span>Capital Return:</span> <span style={{ fontWeight: 'bold', color: 'var(--text-primary)' }}>Yes</span></li>
-              </ul>
 
               {isSelected ? (
-                <form onSubmit={handleInvest} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }} onClick={e => e.stopPropagation()}>
-                  <input 
-                    type="number" 
-                    value={investAmount} 
-                    onChange={e => setInvestAmount(e.target.value)} 
-                    placeholder={`Enter amount ($${plan.min}+)`} 
-                    style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid var(--border-color)' }}
+                <form
+                  onSubmit={handleInvest}
+                  className="stack-sm"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <input
+                    type="number"
+                    min={plan.min}
+                    max={Math.min(plan.max, balance)}
+                    value={investAmount}
+                    onChange={(e) => setInvestAmount(e.target.value)}
+                    placeholder={`Amount (${formatCurrency(plan.min)} minimum)`}
+                    className="input-field"
                     autoFocus
                   />
-                  <button type="submit" style={{ width: '100%', padding: '10px', borderRadius: '6px', border: 'none', background: plan.color, color: 'white', fontWeight: 'bold', cursor: 'pointer' }}>Confirm Investment</button>
+                  <button type="submit" className="btn-primary" style={{ width: '100%' }}>
+                    Confirm allocation
+                  </button>
                 </form>
               ) : (
-                <button style={{ width: '100%', padding: '10px', borderRadius: '6px', border: `1px solid ${plan.color}`, background: 'transparent', color: plan.color, fontWeight: 'bold', cursor: 'pointer' }}>Select Plan</button>
+                <button type="button" className="btn-outline" style={{ width: '100%' }}>
+                  Select mandate
+                </button>
               )}
             </div>
-          )
+          );
         })}
       </div>
 
-      {/* ACTIVE INVESTMENTS */}
-      <div className="card p-4">
-        <h2 className="text-xl font-bold mb-4" style={{ color: 'var(--accent-color)', display: 'flex', alignItems: 'center', gap: '8px' }}><TrendingUp size={20} /> My Active Investments</h2>
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+      <div className="card">
+        <div className="card-header">
+          <h2 className="card-title">Active allocations</h2>
+        </div>
+        <div className="table-wrap">
+          <table>
             <thead>
-              <tr style={{ borderBottom: '1px solid var(--border-color)', textAlign: 'left', color: 'var(--text-secondary)' }}>
-                <th style={{ padding: '12px 0' }}>Plan</th>
-                <th style={{ padding: '12px 0' }}>Invested Amount</th>
-                <th style={{ padding: '12px 0' }}>Daily Return</th>
-                <th style={{ padding: '12px 0' }}>Progress</th>
-                <th style={{ padding: '12px 0' }}>Total Earned</th>
-                <th style={{ padding: '12px 0', textAlign: 'right' }}>Status</th>
+              <tr>
+                <th>Mandate</th>
+                <th className="th-right">Principal</th>
+                <th className="th-right">Target yield</th>
+                <th>Term progress</th>
+                <th className="th-right">Accrued return</th>
+                <th className="th-right">Status</th>
               </tr>
             </thead>
             <tbody>
-              {activeInvestments.map(inv => (
-                <tr key={inv.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                  <td style={{ padding: '16px 0', fontWeight: 'bold' }}>{inv.plan}</td>
-                  <td style={{ padding: '16px 0' }}>${inv.amount.toLocaleString()}</td>
-                  <td style={{ padding: '16px 0', color: 'var(--success-color)', fontWeight: 'bold' }}>{inv.dailyReturn}%</td>
-                  <td style={{ padding: '16px 0' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <div style={{ flex: 1, background: '#e2e8f0', height: '6px', borderRadius: '3px', width: '80px' }}>
-                        <div style={{ background: 'var(--accent-color)', width: `${((inv.totalDays - inv.daysLeft) / inv.totalDays) * 100}%`, height: '100%', borderRadius: '3px' }}></div>
+              {activeInvestments.map((inv) => {
+                const pct = inv.totalDays > 0 ? (inv.daysElapsed / inv.totalDays) * 100 : 0;
+                return (
+                  <tr key={inv.id}>
+                    <td className="font-medium">{inv.plan}</td>
+                    <td className="td-right mono">{formatCurrency(inv.amount)}</td>
+                    <td className="td-right mono text-success">{inv.annualReturn.toFixed(1)}%</td>
+                    <td>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '140px' }}>
+                        <div className="goal-track" style={{ flex: 1 }}>
+                          <div className="goal-fill" style={{ width: `${pct}%` }} />
+                        </div>
+                        <span className="mono text-muted" style={{ fontSize: '0.75rem' }}>
+                          {inv.daysElapsed}/{inv.totalDays}d
+                        </span>
                       </div>
-                      <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{inv.totalDays - inv.daysLeft}/{inv.totalDays}d</span>
-                    </div>
-                  </td>
-                  <td style={{ padding: '16px 0', fontWeight: 'bold', color: 'var(--success-color)' }}>+${inv.earned.toLocaleString()}</td>
-                  <td style={{ padding: '16px 0', textAlign: 'right' }}>
-                    <span style={{ background: inv.status === 'Active' ? '#fef08a' : '#dcfce7', color: inv.status === 'Active' ? '#854d0e' : '#166534', padding: '4px 8px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 'bold' }}>
-                      {inv.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-              {activeInvestments.length === 0 && (
-                <tr>
-                  <td colSpan="6" style={{ padding: '24px 0', textAlign: 'center', color: 'var(--text-secondary)' }}>No active investments found.</td>
-                </tr>
-              )}
+                    </td>
+                    <td className="td-right mono text-success">+{formatCurrency(inv.earned)}</td>
+                    <td className="td-right">
+                      <span className={`status-badge ${inv.status === 'Active' ? 'warning' : 'positive'}`}>
+                        {inv.status}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

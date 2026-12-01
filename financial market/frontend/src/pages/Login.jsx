@@ -1,8 +1,14 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Leaf, Lock, Eye, EyeOff, TrendingUp, ChevronRight } from 'lucide-react';
+import { Leaf, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import './Login.css';
+
+const sampleLedger = [
+  { ticker: 'CBZ', suffix: '.zw', name: 'CBZ Holdings', price: '$1,250.00' },
+  { ticker: 'TIG', suffix: '.zw', name: 'Tigere Property REIT', price: '$52.00' },
+  { ticker: 'REV', suffix: '.zw', name: 'Revitus Property REIT', price: '$45.00' },
+];
 
 const Login = () => {
   const [username, setUsername] = useState('');
@@ -14,90 +20,123 @@ const Login = () => {
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setError('');
     const success = await login(username, password);
     if (success) {
       navigate('/dashboard');
     } else {
-      setError('Invalid credentials');
+      setError('Enter a valid email or username and password');
     }
   };
 
   return (
     <div className="login-page">
-      <div className="login-sidebar glass-panel">
-        <div className="brand">
-          <Leaf size={40} className="text-success mb-4" />
-          <h1>WealthSprout</h1>
-          <p className="subtitle">Grow your financial future today.</p>
-        </div>
-        
-        <div className="mfa-explorer">
-          <h3><TrendingUp size={16} /> Beginner Friendly</h3>
-          <p>We make investing simple. Start with as little as $5 and watch your money grow over time.</p>
+      <aside className="login-sidebar">
+        <div className="login-brand">
+          <span className="brand-mark">
+            <Leaf size={20} strokeWidth={1.75} />
+          </span>
+          <span className="login-brand-name">WealthSprout</span>
         </div>
 
-        <div className="security-feed">
-          <h3><Lock size={16} /> Bank-Level Security</h3>
-          <ul className="feed-list">
-            <li>Your funds are protected and insured.</li>
-            <li>We use 256-bit encryption.</li>
-            <li>Your data is never sold.</li>
-          </ul>
-        </div>
-      </div>
+        <div className="login-summary">
+          <h1>Zimbabwe equities and REITs in one calm ledger</h1>
+          <p>
+            Track Zimbabwe Stock Exchange prices, portfolio allocation, investment goals, and
+            funding transfers from a single workspace.
+          </p>
 
-      <div className="login-content">
-        <div className="login-form-container glass-panel animate-fade-in">
-          <h2>Welcome Back!</h2>
-          <p className="form-subtitle">Sign in to track your goals and investments.</p>
-          
-          {error && <div className="error-message">{error}</div>}
-          
+          <div className="login-preview-card">
+            <div className="login-preview-header">
+              <span>Tracked ZSE instruments</span>
+              <span className="live-indicator">
+                <span className="live-dot" />
+                Live feed
+              </span>
+            </div>
+            <div className="login-preview-rows">
+              {sampleLedger.map((item) => (
+                <div key={item.ticker} className="login-preview-row">
+                  <div>
+                    <div className="ticker-cell">
+                      <span>{item.ticker}</span>
+                      <span className="ticker-suffix">{item.suffix}</span>
+                    </div>
+                    <div className="login-preview-name">{item.name}</div>
+                  </div>
+                  <div className="mono">{item.price}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="login-meta">
+          Local workspace connected to FastAPI on port 8000
+        </div>
+      </aside>
+
+      <main className="login-content">
+        <div className="login-form-container card animate-fade-in">
+          <div className="login-form-head">
+            <h2>Sign in to WealthSprout</h2>
+            <p className="form-subtitle">
+              Enter any non-empty username and password to open the local demo session
+            </p>
+          </div>
+
+          {error && <div className="error-message" role="alert">{error}</div>}
+
           <form onSubmit={handleLogin}>
             <div className="input-group">
-              <label>Email Address</label>
-              <input 
-                type="text" 
-                className="input-field" 
-                value={username} 
+              <label htmlFor="login-username" className="input-label">
+                Email or username
+              </label>
+              <input
+                id="login-username"
+                type="text"
+                className="input-field input-lg"
+                value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="you@example.com"
+                placeholder="name@example.com"
+                autoComplete="username"
                 required
               />
             </div>
-            
+
             <div className="input-group">
-              <label>Password</label>
+              <label htmlFor="login-password" className="input-label">
+                Password
+              </label>
               <div className="password-input-wrapper">
-                <input 
-                  type={showPassword ? 'text' : 'password'} 
-                  className="input-field" 
-                  value={password} 
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  className="input-field input-lg"
+                  value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
+                  placeholder="Enter password"
+                  autoComplete="current-password"
                   required
                 />
-                <button 
+                <button
                   type="button"
-                  className="toggle-password" 
+                  className="toggle-password"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {showPassword ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
                 </button>
               </div>
             </div>
-            
-            <button type="submit" className="btn-primary login-btn">
-              Sign In <ChevronRight size={18} />
+
+            <button type="submit" className="btn-primary btn-lg login-btn">
+              <span>Sign in</span>
+              <ArrowRight size={16} strokeWidth={1.5} />
             </button>
           </form>
-          
-          <div className="form-footer">
-            <a href="#">Forgot password?</a>
-            <a href="#">Create an account</a>
-          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 };

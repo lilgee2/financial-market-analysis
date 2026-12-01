@@ -1,33 +1,37 @@
-import React from 'react';
+import { Plus } from 'lucide-react';
+import './Pages.css';
+
+const connectedAccounts = [
+  { id: 1, name: 'Personal checking', mask: 'Ending in 4821', institution: 'CABS Zimbabwe', status: 'Active' },
+  { id: 2, name: 'Reserve savings', mask: 'Ending in 9932', institution: 'Stanbic Bank', status: 'Active' },
+];
 
 const Accounts = () => {
   return (
-    <div className="page-container">
-      <div className="card h-100 p-4">
-        <h2 className="text-xl font-bold mb-4" style={{ color: 'var(--accent-color)' }}>Connected Funding Sources</h2>
-        <p className="text-secondary">Link your bank accounts to seamlessly fund your investment goals.</p>
-        
-        <div style={{ marginTop: '24px', maxWidth: '600px' }}>
-          <div className="card" style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', padding: '16px', justifyContent: 'space-between' }}>
-            <div>
-              <div style={{ fontWeight: 'bold' }}>My Personal Checking</div>
-              <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>**** **** **** 4821</div>
-            </div>
-            <div style={{ color: 'var(--success-color)', fontWeight: 'bold' }}>Active</div>
-          </div>
-          
-          <div className="card" style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', padding: '16px', justifyContent: 'space-between' }}>
-            <div>
-              <div style={{ fontWeight: 'bold' }}>My Savings Account</div>
-              <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>**** **** **** 9932</div>
-            </div>
-            <div style={{ color: 'var(--success-color)', fontWeight: 'bold' }}>Active</div>
-          </div>
-          
-          <button style={{ padding: '10px 16px', background: 'var(--accent-color)', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer' }}>
-            + Link New Account
-          </button>
+    <div className="page-container animate-fade-in">
+      <header className="page-header">
+        <div>
+          <h1 className="page-title">Accounts</h1>
+          <p className="page-subtitle">Bank accounts connected for deposits and withdrawals</p>
         </div>
+        <button type="button" className="btn-primary">
+          <Plus size={16} strokeWidth={1.5} />
+          <span>Link account</span>
+        </button>
+      </header>
+
+      <div className="narrow-column stack-md">
+        {connectedAccounts.map((acc) => (
+          <div key={acc.id} className="card account-row-card">
+            <div>
+              <div className="account-row-name">{acc.name}</div>
+              <div className="account-row-mask mono">
+                {acc.institution} · {acc.mask}
+              </div>
+            </div>
+            <span className="status-badge positive">{acc.status}</span>
+          </div>
+        ))}
       </div>
     </div>
   );

@@ -20,51 +20,71 @@ financial market/
 
 ## Prerequisites
 
-- **Python 3.10+** with `fastapi`, `uvicorn`, `pandas`, `yfinance`, `beautifulsoup4`, `selenium`, and `webdriver-manager` (for scraping)
-- **Node.js 18+** and `npm`
-- **Google Chrome** (only required when running `scraper.py`)
+- **Python 3.10+**
+- **Node.js 18+** and **npm**
+- **Google Chrome** (only required if running `scraper.py`)
 
-## Running Locally
+## Setup
 
-### 1. Start the Backend (FastAPI)
+### 1. Install Python dependencies
 
-Run from the `financial market/` root directory so `DB_NAME = "market_data.db"` resolves correctly:
+For the backend API only:
+
+```powershell
+pip install fastapi uvicorn
+```
+
+If you also want to run the market scraper, Yahoo Finance pipeline, and feature engineering scripts:
+
+```powershell
+pip install fastapi uvicorn yfinance pandas numpy beautifulsoup4 selenium webdriver-manager
+```
+
+### 2. Install frontend dependencies
+
+```powershell
+cd frontend
+npm install
+cd ..
+```
+
+## How to Run
+
+Run all backend and script commands from the `financial market/` directory so `market_data.db` resolves correctly.
+
+### Option A: Two Terminals (Recommended)
+
+**Terminal 1 — Start the FastAPI backend (port `8000`):**
 
 ```powershell
 uvicorn backend:app --reload --reload-exclude frontend --port 8000
 ```
 
-Or without auto-reload:
+> If `uvicorn` is not recognized on your `PATH`, run:
+> ```powershell
+> python -m uvicorn backend:app --reload --reload-exclude frontend --port 8000
+> ```
+> Or without auto-reload: `uvicorn backend:app --port 8000`.
 
-```powershell
-uvicorn backend:app --port 8000
-```
-
-> **Note (`--reload` on Windows):** If `watchfiles` is not installed, `uvicorn --reload` falls back to `StatReload`. Running `--reload` without `--reload-exclude frontend` polls thousands of files in `frontend/node_modules`, spiking CPU and causing requests to `localhost:8000` to time out.
-
-The API runs at `http://127.0.0.1:8000` (interactive docs at `http://127.0.0.1:8000/docs`).
-
-### 2. Start the Frontend (React + Vite)
+**Terminal 2 — Start the React frontend (port `5173`):**
 
 ```powershell
 cd frontend
-npm install
 npm run dev
 ```
 
-Open `http://localhost:5173` in your browser.
-
-### Quick Start (Windows)
-
-You can also launch both servers via `start.bat`:
+### Option B: Windows Quick Launcher
 
 ```bat
 start.bat
 ```
 
-## Demo Login
+> **Note (`uvicorn --reload` on Windows):** If `watchfiles` is not installed, `uvicorn --reload` falls back to `StatReload`. Running `--reload` without `--reload-exclude frontend` polls thousands of files in `frontend/node_modules`, spiking CPU and causing requests to `localhost:8000` to time out. If login hangs when using `start.bat`, stop the backend window and start it manually with `--reload-exclude frontend` (or without `--reload`). Also avoid clicking inside Windows `cmd` windows, as QuickEdit selection pauses execution.
 
-`POST /api/login` uses a local demo check that accepts **any non-empty username/email and password** (for example, `name@example.com` / `password123`).
+### Open the App & Sign In
+
+1. Open `http://localhost:5173` in your browser (API docs are at `http://127.0.0.1:8000/docs`).
+2. `POST /api/login` uses a local demo check that accepts **any non-empty email/username and password** (for example, `name@example.com` and `password123`).
 
 ## Data Scripts
 
@@ -85,7 +105,7 @@ start.bat
   python read_db.py
   ```
 
-## API Endpoints
+## API Endpoints (`http://localhost:8000`)
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
